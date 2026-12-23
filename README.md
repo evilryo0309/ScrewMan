@@ -8,6 +8,8 @@
 
 ![海盜螺絲跳過蝸牛、二段跳過食人花、滑壘鑽過木板，沿路吃葉子，速度變成兩倍，最後用完三顆心](docs/play.gif)
 
+**[在瀏覽器裡玩](https://evilryo0309.github.io/demos/screwman/)**，手機和電腦都可以。[作品頁](https://evilryo0309.github.io/work/screwman/)在我的網站上。
+
 ## 玩法
 
 - 手機：點螢幕左半邊跳，在空中再點一次是二段跳。按住右半邊滑壘。
@@ -86,6 +88,8 @@ In 2015 I made a 2D side-scrolling runner. The hero is a pirate screw. He runs r
 
 In 2026 I found an old build of it and remade it as a browser game that follows its rules. The jump heights, the speeds and the layout of the map were measured from the old build. All art is redrawn and the sound is made by code. No picture, sound, music or font of the old build is used.
 
+**[Play it in the browser](https://evilryo0309.github.io/demos/screwman/?lang=en)**, on a phone or a computer. The [work page](https://evilryo0309.github.io/work/screwman/) is on my site.
+
 **How to play.** On a phone, tap the left half of the screen to jump, tap again in the air for a double jump, and hold the right half to slide. On a computer, jump with space, the up arrow, W or the left mouse button, and slide by holding the down arrow, S or the right mouse button. M mutes. Jump over a snail, double-jump over a plant, and slide under a plank. There are three hearts, and a hit takes one. A leaf is worth 100 points and nothing else scores. Every 5 to 10 seconds the speed changes between normal and double, with one second of warning before it goes up. Add `?lang=en` to the address to play in English.
 
 **Why these controls.** The original was played with a mouse: the left button jumped and the right button, held, slid. It also had two touch buttons, one at the bottom left to jump and one at the bottom right to slide. The remake keeps the same sides everywhere. A touch anywhere on the left half jumps and a touch held anywhere on the right half slides. The mouse works as it did, with the browser's menu turned off on the game. Jumping and sliding by keys is new.
@@ -98,4 +102,4 @@ The rules live in assemblies that cannot reference Unity, and the look is one as
 
 ## 素材 Assets
 
-每個素材的來源和授權在 [ASSETS.md](ASSETS.md)。The source and licence of every asset is in [ASSETS.md](ASSETS.md).
+每個素材的來源和授權，還有 Unity 放進網頁版的東西，都在 [ASSETS.md](ASSETS.md)。The source and licence of every asset is in [ASSETS.md](ASSETS.md), with the parts Unity adds to the web build.

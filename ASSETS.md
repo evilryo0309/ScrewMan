@@ -26,3 +26,19 @@ Every file in the game that is not code. `tools/test/assets.test.mjs` fails when
 The hero, the leaves, the snails, the plants, the planks, the hearts and the dial are drawn by code. The sounds and the music are synthesised by code when the game starts. Neither has a file.
 
 The game follows the rules of the 2015 build. No picture, sound, music or font of that build is in this repository, and none was traced.
+
+## Unity 放進網頁版的東西 What Unity adds to the web build
+
+上面是這個 repo 裡的檔案。用 Unity 6000.7.1f1 做出網頁版時，Unity 還會放進自己的東西。它們不在這個 repo 裡，也不是我做的。名稱是從做好的網頁版讀出來的。
+
+The table above covers the files in this repository. When Unity 6000.7.1f1 makes the web build, it adds parts of its own. They are not in this repository and I did not make them. The names were read from the finished web build.
+
+| 東西 Part | 在網頁版的哪裡 Where in the build | 所有人 Owner | 授權 Licence | 看得到嗎 Shown in the game |
+| --- | --- | --- | --- | --- |
+| 預設字型 Default font (`LegacyRuntime`) | `unity default resources` | Unity 附的 [Liberation Sans](https://github.com/liberationfonts/liberation-fonts)，Google 和 Red Hat 所有 Bundled by Unity, owned by Google and Red Hat | OFL 1.1 | 沒有。遊戲只用上面四個字型 No. The game uses only the four fonts above |
+| 啟動畫面的標誌 Splash logo (`Splash Screen Unity Logo`) | `globalgamemanagers.assets` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 沒有。啟動畫面關掉了 No. The splash screen is off |
+| 預設天空 Default sky (`Default-Skybox`, `Default-Skybox-Cubemap`, `Skybox/Procedural`) | `sharedassets0.assets` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 沒有。鏡頭的背景是單一顏色 No. The camera clears to one flat colour |
+| 預設材質 Default material (`Sprites-Default`) | `globalgamemanagers.assets` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 沒有。場景裡沒有 sprite No. The scene has no sprites |
+| 內建著色器 Built-in shaders (`unity_builtin_extra`) | `unity_builtin_extra`, `unity default resources` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 遊戲不用它們畫圖，全部用 `Paint.shader` 畫 The game does not draw with them. It draws everything with `Paint.shader` |
+| 舊版介面的小圖、浮水印、基本模型 Legacy GUI pictures, watermarks and basic meshes (`unity default resources`) | `unity default resources` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 沒有。遊戲沒有用到 No. The game does not use them |
+| 引擎程式 Engine code | `.wasm`, `.framework.js`, `.loader.js` | Unity Technologies | [Unity 條款 Unity terms](https://unity.com/legal/editor-terms-of-service/software) | 不是圖，負責執行遊戲 Not a picture. It runs the game |

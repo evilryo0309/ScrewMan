@@ -23,6 +23,28 @@ test('ASSETS.md lists every asset once, each with a source and a licence', () =>
   for (const [, name, , source, licence] of rows) assert.ok(source && licence, `${name} needs a source and a licence`);
 });
 
+test('ASSETS.md lists what Unity adds to the web build, each with an owner, a licence and whether it is shown', () => {
+  const section = read('ASSETS.md').toString('utf8').split(/^## /m).find((part) => part.startsWith('Unity')) ?? '';
+  const rows = section.split('\n').map((line) => line.split('|').map((cell) => cell.trim())).filter((cells) => cells.length > 2).slice(2);
+
+  // Read from the web build: these are Unity's own names for the parts.
+  for (const part of ['LegacyRuntime', 'Splash Screen Unity Logo', 'Default-Skybox', 'Sprites-Default', 'unity_builtin_extra', 'unity default resources'])
+    assert.ok(rows.some(([, name]) => name.includes(part)), `${part} is not listed`);
+  for (const [, name, , owner, licence, shown] of rows) assert.ok(owner && licence && shown, `${name} needs an owner, a licence and whether it is shown`);
+});
+
+test("the game shows no splash logo, skybox, scene object or legacy GUI of Unity's", () => {
+  assert.match(read('ProjectSettings/ProjectSettings.asset').toString('utf8'), /^ *m_ShowUnitySplashScreen: 0\r?$/m);
+
+  const scene = read('Assets/ScrewMan/ScrewMan.unity').toString('utf8');
+  const SOLID_COLOR = '2';
+  assert.deepEqual([...scene.matchAll(/^ *m_ClearFlags: (\d+)/gm)].map(([, flags]) => flags), [SOLID_COLOR]);
+  assert.match(scene, /^ *m_CullingMask:\s+serializedVersion: 2\s+m_Bits: 0\r?$/m);
+
+  const game = files.filter((file) => file.endsWith('.cs') && !/\/(Tests|Editor)\//.test(file));
+  assert.deepEqual(game.filter((file) => /\bOnGUI\b|\bGetBuiltinResource\b|\bShader\.Find\b/.test(read(file).toString('utf8'))), []);
+});
+
 /** The characters a TrueType font can draw. */
 function charactersOf(font) {
   const tables = new Map();
