@@ -1,0 +1,6 @@
+{
+    "name": "ScrewMan.Rules",
+    "rootNamespace": "ScrewMan",
+    "references": ["Kit.Core"],
+    "noEngineReferences": true
+}

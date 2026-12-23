@@ -1,0 +1,5 @@
+{
+    "name": "ScrewMan.View",
+    "rootNamespace": "ScrewMan",
+    "references": ["Kit.Core", "Kit.Unity", "ScrewMan.Rules"]
+}

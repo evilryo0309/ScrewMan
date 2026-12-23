@@ -1,0 +1,10 @@
+{
+    "name": "ScrewMan.Rules.Tests",
+    "references": ["Kit.Core", "ScrewMan.Rules"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "noEngineReferences": true
+}
