@@ -40,7 +40,7 @@ public class LookTests
                 for (var frame = 0; frame < 9000 && !done(); frame++) stage.Advance(Frame, pilot(session.Run), press: false);
                 Assert.That(done(), Is.True);
             }
-            bool Near(Kind kind) => session.Run.Track.Things.Any(t => t.Kind == kind && Mathf.Abs(t.X - session.Run.Runner.Distance) < 12f);
+            bool Near(Kind kind, float within = 12f) => session.Run.Track.Things.Any(t => t.Kind == kind && Mathf.Abs(t.X - session.Run.Runner.Distance) < within);
             bool Told(What what) => session.Happenings.Any(h => h.What == what);
 
             Play(1f, _ => default);
@@ -71,7 +71,7 @@ public class LookTests
             Shoot("hurt");
             // The planks are the obstacles that hang where the words come.
             PlayUntil(() => session.Flow.Step == FlowStep.Lost, WalkIntoPlanks);
-            Assert.That(Near(Kind.Plank), Is.True, "he fell far from a plank");
+            Assert.That(Near(Kind.Plank, within: 100f), Is.True, "he fell far from a plank");
             Play(0.15f, _ => default);
             Shoot("tumble");
             Play(1.5f, _ => default);

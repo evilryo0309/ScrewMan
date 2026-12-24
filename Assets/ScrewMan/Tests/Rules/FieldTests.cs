@@ -28,7 +28,8 @@ public class FieldTests
         var field = Field.Fit(width, height);
 
         Assert.That((field.Tall, field.Low), Is.EqualTo((false, true)));
-        Assert.That((field.Width, field.Height), Is.EqualTo(((float)width, (float)height)).Within(0.01f));
+        Assert.That(field.Width, Is.EqualTo(width).Within(0.01f));
+        Assert.That(field.Height, Is.EqualTo(height).Within(0.01f));
     }
 
     [TestCase(1440, 900)]
