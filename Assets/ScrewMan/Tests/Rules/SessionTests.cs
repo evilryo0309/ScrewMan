@@ -276,4 +276,114 @@ public class SessionTests
 
         Assert.That(session.Run.Runner.Distance, Is.LessThan(40f));
     }
+
+    [Test]
+    public void APauseHoldsTheRunUntilThePlayerGoesOn()
+    {
+        var session = Start();
+        Play(session, 1f, _ => default);
+        var (at, tempo) = (session.Run.Runner.Distance, session.Tempo);
+        session.Halt();
+
+        var log = Play(session, 20f, _ => new Controls(jump: true));
+
+        Assert.That(log, Is.Empty);
+        Assert.That(session.Pause.Step, Is.EqualTo(PauseStep.Menu));
+        Assert.That((session.Run.Runner.Distance, session.Tempo.Scale), Is.EqualTo((at, 1f)));
+
+        session.Advance(Frame, default, press: false, PauseChoice.GoOn);
+        Play(session, 1f, _ => default);
+        Assert.That(session.Pause.IsOn, Is.False);
+        Assert.That(session.Run.Runner.Distance - at, Is.EqualTo(Runner.Speed).Within(9f));
+        Assert.That(session.Tempo, Is.SameAs(tempo));
+    }
+
+    [Test]
+    public void ThePressThatGoesOnIsNotAJumpAndTheNextOneIs()
+    {
+        var session = Start();
+        Play(session, 0.5f, _ => default);
+        session.Halt();
+        session.Advance(Frame, default, press: false, PauseChoice.GoOn);
+
+        var log = Play(session, 0.3f, _ => new Controls(jump: true));
+        Assert.That(log.Select(h => h.What), Has.None.EqualTo(What.Jumped));
+
+        Play(session, 0.05f, _ => default);
+        log = Play(session, 0.1f, _ => new Controls(jump: true));
+        Assert.That(log.Select(h => h.What), Has.Exactly(1).EqualTo(What.Jumped));
+    }
+
+    [Test]
+    public void AThumbThatStaysOnTheSlideSideKeepsHimLowAfterAPause()
+    {
+        var session = Start();
+        Play(session, 0.5f, _ => default);
+        Play(session, 0.2f, _ => new Controls(slide: true));
+        session.Halt();
+        session.Advance(Frame, default, press: false, PauseChoice.GoOn);
+
+        Play(session, 0.2f, _ => new Controls(slide: true));
+
+        Assert.That(session.Run.Runner.Pose, Is.EqualTo(Pose.Low));
+    }
+
+    [Test]
+    public void ThePauseScreenStartsTheRunAgainAndKeepsTheBest()
+    {
+        var session = Start(best: 100);
+        PlayUntil(session, () => session.Run.Leaves == 3, CarefulPilot.Play);
+        session.Halt();
+
+        session.Advance(Frame, default, press: false, PauseChoice.StartAgain);
+
+        Assert.That(session.Happenings.Select(h => h.What), Does.Contain(What.RunBegan));
+        Assert.That((session.Flow.Step, session.Pause.IsOn), Is.EqualTo((FlowStep.Playing, false)));
+        Assert.That((session.Score.Now, session.Score.Best, session.Run.Hearts, session.Run.Leaves), Is.EqualTo((0, 300, 3, 0)));
+        Assert.That(session.Run.Runner.Distance, Is.LessThan(10f));
+        Assert.That(session.Run.Track.Things, Is.Not.Empty);
+    }
+
+    [Test]
+    public void ThePauseScreenLeadsBackToTheTitle()
+    {
+        var session = Start();
+        PlayUntil(session, () => session.Run.Leaves == 3, CarefulPilot.Play);
+        session.Halt();
+
+        session.Advance(Frame, default, press: false, PauseChoice.Title);
+
+        Assert.That((session.Flow.Step, session.Pause.IsOn), Is.EqualTo((FlowStep.Title, false)));
+        Assert.That(session.Run.Track.Things, Is.Empty);
+        Assert.That(Play(session, 30f, _ => default), Is.Empty);
+        Assert.That(session.Tempo.Scale, Is.EqualTo(1f));
+        Assert.That(session.Score.Best, Is.EqualTo(300));
+    }
+
+    [Test]
+    public void ThereIsNothingToPauseOnTheTitleAndAfterARun()
+    {
+        var session = Open();
+        session.Halt();
+        Assert.That((session.CanPause, session.Pause.IsOn), Is.EqualTo((false, false)));
+
+        session.Advance(Frame, default, press: true);
+        Assert.That(session.CanPause, Is.True);
+
+        PlayToTheEnd(session);
+        session.Halt();
+        Assert.That((session.CanPause, session.Pause.IsOn), Is.EqualTo((false, false)));
+    }
+
+    [Test]
+    public void APauseTellsNothingTwice()
+    {
+        var session = Start();
+        PlayUntil(session, () => session.Happenings.Count > 0, CarefulPilot.Play);
+        session.Halt();
+
+        session.Advance(Frame, default, press: false);
+
+        Assert.That(session.Happenings, Is.Empty);
+    }
 }

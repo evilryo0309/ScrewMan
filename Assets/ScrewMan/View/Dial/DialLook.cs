@@ -44,7 +44,7 @@ namespace ScrewMan
             DrawHearts(frame);
             DrawWords(frame);
             DrawIris(frame);
-            DrawMuteButton(frame);
+            DrawPanel(frame);
         }
 
         /// <summary>What every part of one frame needs.</summary>
@@ -75,8 +75,12 @@ namespace ScrewMan
             /// <summary>The time for things that move on their own. It stands still for a player who wants less motion.</summary>
             public float Spin => Stage.Calm ? 0f : Stage.Clock;
 
-            /// <summary>Where the big words go: in the sky, over his head.</summary>
-            public float WordsY => Field.Tall ? Field.Rim - 262f : 92f;
+            /// <summary>The unit for words, which keeps them readable on a small screen.</summary>
+            public float Unit => View.Unit;
+            /// <summary>Where the big words go: in the sky, over his head. A low sky has room for them only beside him.</summary>
+            public float WordsX => Field.Low ? (Field.RunnerX + Field.Width) / 2f + 20f : Middle;
+            public float WordsY => Field.Low ? 56f * Unit : Field.Tall ? Field.Rim - 300f * Unit : 92f;
+            public float WordsRoom => Field.Low ? 2f * Mathf.Min(WordsX - Field.RunnerX - 45f, Field.Width - WordsX - 20f) : Field.Width - 40f;
 
             /// <summary>Draws the next shapes in units of the track, on a spot of the track. Pop when done.</summary>
             public void PushOnTrack(float distance, float height, float lean = 0f)
@@ -132,18 +136,20 @@ namespace ScrewMan
         {
             var (painter, field, words) = (frame.Painter, frame.Field, frame.Words);
             var score = frame.Stage.Session.Score;
-            float digits = field.Rim + (field.Tall ? 122f : 56f), cap = field.Tall ? 72f : 40f;
+            var unit = frame.Unit;
+            var (down, cap, under, side) = field.Low ? (45f, 26f, 17f, 14f) : field.Tall ? (122f, 72f, 34f, 58f) : (56f, 40f, 24f, 24f);
+            var digits = field.Rim + down;
             Dial.Digits(painter, wide, frame.Stage.Digits, frame.Middle, digits, cap, field.Width - 30f, DialInk.Light);
             if (frame.Flow.Step != FlowStep.Title)
             {
                 // The best score follows the score from the moment it is beaten.
-                Body(frame, words.Best + "  " + score.Best, frame.Middle, digits + cap / 2f + (field.Tall ? 34f : 24f), field.Tall ? 16f : 14f,
+                Body(frame, words.Best + "  " + score.Best, frame.Middle, digits + cap / 2f + under * unit, (field.Tall ? 16f : 14f) * unit,
                     score.IsRecord ? DialInk.Now : DialInk.Light.Fade(0.7f));
             }
             if (!frame.Stage.Touch) return;
-            var y = field.Tall ? field.Height - 58f : field.Height - 24f;
-            Body(frame, words.JumpSide, field.Width * 0.16f, y, 19f, DialInk.Light.Fade(0.7f));
-            Body(frame, words.SlideSide, field.Width * 0.84f, y, 19f, DialInk.Light.Fade(0.7f));
+            var y = field.Height - side;
+            Body(frame, words.JumpSide, field.Width * 0.16f, y, 19f * unit, DialInk.Light.Fade(0.7f));
+            Body(frame, words.SlideSide, field.Width * 0.84f, y, 19f * unit, DialInk.Light.Fade(0.7f));
         }
 
         /// <summary>A mark every two metres, and a number every ten.</summary>
@@ -161,7 +167,7 @@ namespace ScrewMan
                 if (!labelled || i <= 0) continue;
                 field.Place(ahead, 0f, out var x, out var y, out var turn);
                 shapes.Push(x, y, turn);
-                frame.Painter.Text(narrow, (i * 2).ToString(), 0f, 28f, 13f, DialInk.Tick);
+                frame.Painter.Text(narrow, (i * 2).ToString(), 0f, 15f + 13f * frame.Unit, 13f * frame.Unit, DialInk.Tick);
                 shapes.Pop();
             }
         }
@@ -455,10 +461,11 @@ namespace ScrewMan
         {
             if (frame.Flow.Step == FlowStep.Title) return;
             var (shapes, view) = (frame.Shapes, frame.View);
+            var unit = frame.Unit;
             for (var i = 0; i < Run.FullHearts; i++)
             {
                 var ink = i < frame.Run.Hearts ? DialInk.Now : DialInk.Orbit;
-                shapes.Push(view.Left + 30f + i * 30f, view.Top + 30f);
+                shapes.Push(view.Left + (30f + i * 30f) * unit, view.Top + 30f * unit, 0f, unit);
                 shapes.Disc(-5.2f, -3f, 6f, ink);
                 shapes.Disc(5.2f, -3f, 6f, ink);
                 shapes.Poly(ink, -10.6f, 0f, 10.6f, 0f, 0f, 12f);
@@ -475,14 +482,29 @@ namespace ScrewMan
 
         private void DrawTitle(in DialFrame frame)
         {
-            var (words, x, y) = (frame.Words, frame.Middle, frame.WordsY);
+            var (words, y, unit) = (frame.Words, frame.WordsY, frame.Unit);
             var (jump, slide) = frame.Stage.HowTo;
-            Fitted(frame, wide, Words.Name, y, 76f, DialInk.Light);
-            Fitted(frame, sans, words.Made, y + 30f, 16f, DialInk.Then);
-            Fitted(frame, sans, words.Remade, y + 51f, 14f, DialInk.Light.Fade(0.7f));
-            Headline(frame, words.Start, x, y + 102f, 28f, DialInk.Now);
-            Fitted(frame, sans, jump, y + 128f, 15f, DialInk.Light.Fade(0.85f));
-            Fitted(frame, sans, slide, y + 149f, 15f, DialInk.Light.Fade(0.85f));
+            Fitted(frame, wide, Words.Name, y, frame.Field.Low ? 48f * unit : 76f, DialInk.Light);
+            Fitted(frame, sans, words.Made, y + 30f * unit, 16f * unit, DialInk.Then);
+            Fitted(frame, sans, words.Remade, y + 51f * unit, 14f * unit, DialInk.Light.Fade(0.7f));
+            Headline(frame, words.Start, frame.WordsX, y + 102f * unit, 28f * unit, DialInk.Now);
+            var next = Hint(frame, jump, y + 128f * unit);
+            Hint(frame, slide, next);
+        }
+
+        /// <summary>One line of how to play, or two where the screen is too narrow for it.</summary>
+        /// <returns>The baseline of the line under it.</returns>
+        private float Hint(in DialFrame frame, string text, float baseline)
+        {
+            var size = frame.View.AtLeast(15f, 16f);
+            var middle = text.Length / 2;
+            var cut = frame.Painter.Measure(sans, text, size) > frame.WordsRoom ? text.IndexOf(' ', middle) : -1;
+            foreach (var line in cut < 0 ? new[] { text } : new[] { text.Substring(0, cut), text.Substring(cut + 1) })
+            {
+                Fitted(frame, sans, line, baseline, size, DialInk.Light.Fade(0.85f));
+                baseline += size * 1.4f;
+            }
+            return baseline;
         }
 
         /// <summary>The word that says the speed is about to double. It beats twice before it does.</summary>
@@ -495,10 +517,10 @@ namespace ScrewMan
                 var fade = beat * (1f - Curve.Seg(effect.Age, FasterNewsFor - 0.3f, FasterNewsFor));
                 var size = frame.Words.Chinese ? 34f : 27f;
                 var half = frame.Painter.Measure(frame.Words.Chinese ? serif : wide, frame.Words.Faster, size) / 2f;
-                Headline(frame, frame.Words.Faster, frame.Middle - 22f, frame.WordsY, 34f, DialInk.Light.Fade(fade));
+                Headline(frame, frame.Words.Faster, frame.WordsX - 22f, frame.WordsY, 34f, DialInk.Light.Fade(fade));
                 for (var i = 0; i < 3; i++)
                 {
-                    var x = frame.Middle - 22f + half + 16f + i * 15f;
+                    var x = frame.WordsX - 22f + half + 16f + i * 15f;
                     frame.Shapes.Line(x, frame.WordsY - 23f, x + 10f, frame.WordsY - 12f, 4f, DialInk.Then.Fade(fade));
                     frame.Shapes.Line(x + 10f, frame.WordsY - 12f, x, frame.WordsY - 1f, 4f, DialInk.Then.Fade(fade));
                 }
@@ -507,17 +529,27 @@ namespace ScrewMan
 
         private void DrawEnd(in DialFrame frame)
         {
-            var (words, age, x, y) = (frame.Words, frame.Flow.Age, frame.Middle, frame.WordsY);
+            var (words, age, x, y, unit) = (frame.Words, frame.Flow.Age, frame.WordsX, frame.WordsY, frame.Unit);
             var score = frame.Stage.Session.Score;
             // The words stand in front of whatever he ran into, so that goes dim.
-            var (view, veil) = (frame.View, DialInk.Night.Fade(0.7f * Curve.Seg(age, 0.4f, 0.8f)));
-            frame.Shapes.Poly(veil, view.Left - 9f, view.Top - 9f, view.Right + 9f, view.Top - 9f, view.Right + 9f, view.Bottom + 9f, view.Left - 9f, view.Bottom + 9f);
-            Title(frame, words.Lost, y, 54f, age - 0.4f, DialInk.Light);
+            var share = Curve.Seg(age, 0.4f, 0.8f);
+            Strip(frame, frame.View.Top - 9f, frame.View.Bottom + 9f, 0.7f * share);
+            // On a phone it stands right behind them, so they get a darker strip, which fills a low screen.
+            if (frame.Field.Low) Strip(frame, frame.View.Top - 9f, frame.View.Bottom + 9f, 0.8f * share);
+            if (frame.Field.Tall) Strip(frame, y - 58f * unit, y + 136f * unit, 0.9f * share);
+            Title(frame, words.Lost, y, frame.Field.Low ? 44f * unit : 54f, age - 0.4f, DialInk.Light);
             if (age < LevelFlow.EndRest) return;
-            Body(frame, words.Score + "  " + score.Now, x, y + 38f, 18f, DialInk.Light.Fade(0.85f));
+            Body(frame, words.Score + "  " + score.Now, x, y + 38f * unit, 18f * unit, DialInk.Light.Fade(0.85f));
             var beaten = score.IsRecord && score.Best > 0;
-            Body(frame, beaten ? words.Record : words.Best + "  " + score.Best, x, y + 64f, 18f, beaten ? DialInk.Now : DialInk.Light.Fade(0.85f));
-            Headline(frame, words.TryAgain, x, y + 118f, 28f, DialInk.Now);
+            Body(frame, beaten ? words.Record : words.Best + "  " + score.Best, x, y + 64f * unit, 18f * unit, beaten ? DialInk.Now : DialInk.Light.Fade(0.85f));
+            Headline(frame, words.TryAgain, x, y + 118f * unit, 28f * unit, DialInk.Now);
+        }
+
+        /// <summary>Night from side to side.</summary>
+        private static void Strip(in DialFrame frame, float top, float bottom, float strength)
+        {
+            float left = frame.View.Left - 9f, right = frame.View.Right + 9f;
+            frame.Shapes.Poly(DialInk.Night.Fade(strength), left, top, right, top, right, bottom, left, bottom);
         }
 
         /// <summary>A headline that rises into place.</summary>
@@ -525,7 +557,7 @@ namespace ScrewMan
         {
             if (age <= 0f) return;
             var share = frame.Stage.Calm ? 1f : Curve.Out(age / 0.6f);
-            Headline(frame, text, frame.Middle, baseline + (1f - share) * 26f, size, ink.Fade(share));
+            Headline(frame, text, frame.WordsX, baseline + (1f - share) * 26f, size, ink.Fade(share));
         }
 
         private void Headline(in DialFrame frame, string text, float x, float baseline, float size, Ink ink) =>
@@ -537,8 +569,8 @@ namespace ScrewMan
         /// <summary>A line in the middle, made smaller when the screen is too narrow for it.</summary>
         private static void Fitted(in DialFrame frame, Font font, string text, float baseline, float largest, Ink ink)
         {
-            var size = largest * Mathf.Min(1f, (frame.Field.Width - 40f) / frame.Painter.Measure(font, text, largest));
-            frame.Painter.Text(font, text, frame.Middle, baseline, size, ink);
+            var size = largest * Mathf.Min(1f, frame.WordsRoom / frame.Painter.Measure(font, text, largest));
+            frame.Painter.Text(font, text, frame.WordsX, baseline, size, ink);
         }
 
         private static void DrawIris(in DialFrame frame)
@@ -548,18 +580,14 @@ namespace ScrewMan
             Dial.Iris(frame.Painter, x, y, frame.Flow.Age / Dial.IrisFor);
         }
 
-        private static void DrawMuteButton(in DialFrame frame)
+        /// <summary>The buttons in the corner, and the pause screen over everything.</summary>
+        private void DrawPanel(in DialFrame frame)
         {
-            var (shapes, view, ink) = (frame.Shapes, frame.View, DialInk.Light.Fade(0.75f));
-            shapes.Push(MuteButton.X(view), MuteButton.Y(view));
-            shapes.Poly(ink, -10f, -4f, -5f, -4f, 1f, -9f, 1f, 9f, -5f, 4f, -10f, 4f);
-            if (frame.Stage.Muted) shapes.Line(-11f, 11f, 11f, -11f, 2f, ink);
-            else
-            {
-                shapes.Arc(1f, 0f, 6f, -0.8f, 0.8f, 2f, ink);
-                shapes.Arc(1f, 0f, 11f, -0.8f, 0.8f, 2f, ink);
-            }
-            shapes.Pop();
+            var (session, words) = (frame.Stage.Session, frame.Words);
+            var panel = new PausePanel(frame.Painter, words.Chinese ? serif : wide, sans, words.Chinese);
+            if (session.Pause.IsOn) panel.Screen(PauseScreen.Lay(session.Pause, words.Pause, frame.View), frame.Stage.PauseDown);
+            else if (session.CanPause) panel.PauseButton();
+            panel.SoundButton(frame.Stage.Muted);
         }
     }
 }

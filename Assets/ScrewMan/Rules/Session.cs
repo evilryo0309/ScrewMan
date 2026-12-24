@@ -4,7 +4,7 @@ using Kit;
 
 namespace ScrewMan
 {
-    /// <summary>A whole visit: the title, one run after another, and the score.</summary>
+    /// <summary>A whole visit: the title, one run after another, the score, and the pause.</summary>
     public sealed class Session
     {
         private const float Step = 1f / 120f;
@@ -18,8 +18,10 @@ namespace ScrewMan
 
         public LevelFlow Flow { get; } = new LevelFlow(1);
         public ScoreBoard Score { get; }
-        public Run Run { get; private set; } = new Run(new Track(new Thing[0]));
+        public Run Run { get; private set; }
         public Tempo Tempo { get; private set; }
+        public Pause Pause { get; } = new Pause();
+        public bool CanPause => Flow.Step == FlowStep.Playing;
 
         /// <summary>What happened during the last <see cref="Advance"/>.</summary>
         public IReadOnlyList<Happening> Happenings => happenings;
@@ -28,13 +30,25 @@ namespace ScrewMan
         {
             dice = new Dice(seed);
             Score = new ScoreBoard(best);
-            Tempo = new Tempo(dice);
+            Open(new Track(new Thing[0]));
         }
 
-        public void Advance(float dt, in Controls controls, bool press)
+        /// <summary>Opens the pause screen, when there is a run to hold still.</summary>
+        public void Halt()
+        {
+            if (CanPause) Pause.Open();
+        }
+
+        /// <param name="choice">What the player chose on the pause screen in this frame.</param>
+        public void Advance(float dt, in Controls controls, bool press, PauseChoice? choice = null)
         {
             dt = Math.Min(dt, LongestFrame);
             happenings.Clear();
+            if (Pause.IsOn)
+            {
+                Resume(choice);
+                return;
+            }
             Flow.Tick(dt);
             if (press && Flow.Press()) Begin();
             // The press that starts a run is not a jump, so nothing counts until the player lets go.
@@ -47,14 +61,39 @@ namespace ScrewMan
             RunOn(dt, playing ? controls : default);
         }
 
+        private void Resume(PauseChoice? choice)
+        {
+            if (!(choice is PauseChoice chosen) || !Pause.Take(chosen)) return;
+            switch (chosen)
+            {
+                case PauseChoice.GoOn:
+                    // A key that chose this may still be down, and it is not a jump until it is pressed again.
+                    jumpHeld = true;
+                    break;
+                case PauseChoice.StartAgain:
+                    Flow.Restart();
+                    Begin();
+                    break;
+                case PauseChoice.Title:
+                    Flow.Leave();
+                    Open(new Track(new Thing[0]));
+                    break;
+            }
+        }
+
         private void Begin()
         {
-            Run = new Run(new Track(dice));
+            Open(new Track(dice));
+            happenings.Add(new Happening(What.RunBegan));
+        }
+
+        private void Open(Track track)
+        {
+            Run = new Run(track);
             Tempo = new Tempo(dice);
             Score.ReturnTo(0);
             owed = 0f;
             letGo = jumpOwed = false;
-            happenings.Add(new Happening(What.RunBegan));
         }
 
         private void RunOn(float dt, in Controls controls)

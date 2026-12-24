@@ -20,8 +20,29 @@ public class FieldTests
         Assert.That((field.Tall, field.Width, field.Height), Is.EqualTo((true, 390f, 844f)));
     }
 
+    [TestCase(844, 346)]
+    [TestCase(844, 390)]
+    [TestCase(667, 331)]
+    public void APhoneHeldSidewaysGetsTheLowFieldAtFullSize(int width, int height)
+    {
+        var field = Field.Fit(width, height);
+
+        Assert.That((field.Tall, field.Low), Is.EqualTo((false, true)));
+        Assert.That(field.Width, Is.EqualTo(width).Within(0.01f));
+        Assert.That(field.Height, Is.EqualTo(height).Within(0.01f));
+    }
+
+    [TestCase(1440, 900)]
+    [TestCase(1000, 480)]
+    [TestCase(390, 844)]
+    public void OtherWindowsAreNotLow(int width, int height)
+    {
+        Assert.That(Field.Fit(width, height).Low, Is.False);
+    }
+
     [TestCase(100, 1000)]
     [TestCase(3000, 400)]
+    [TestCase(844, 200)]
     [TestCase(500, 500)]
     [TestCase(501, 500)]
     [TestCase(320, 460)]
@@ -30,7 +51,7 @@ public class FieldTests
         var field = Field.Fit(width, height);
 
         Assert.That(field.Width, Is.InRange(390f, 1200f));
-        Assert.That(field.Height, Is.InRange(540f, 844f));
+        Assert.That(field.Height, Is.InRange(320f, 844f));
     }
 
     [Test]
@@ -52,6 +73,10 @@ public class FieldTests
     [TestCase(1440, 900)]
     [TestCase(1920, 1080)]
     [TestCase(3000, 400)]
+    [TestCase(844, 390)]
+    [TestCase(844, 346)]
+    [TestCase(844, 296)]
+    [TestCase(667, 331)]
     public void AtDoubleSpeedAnObstacleIsInSightForAtLeastOnePointTwoSeconds(int width, int height)
     {
         var field = Field.Fit(width, height);
@@ -66,6 +91,10 @@ public class FieldTests
     [TestCase(1000, 740)]
     [TestCase(1920, 1080)]
     [TestCase(3000, 400)]
+    [TestCase(844, 390)]
+    [TestCase(844, 346)]
+    [TestCase(844, 296)]
+    [TestCase(667, 331)]
     public void TheTopOfTheDoubleJumpAndTheHighestPlankFitOnTheScreen(int width, int height)
     {
         var field = Field.Fit(width, height);
@@ -106,6 +135,8 @@ public class FieldTests
     [TestCase(390, 664)]
     [TestCase(1920, 1080)]
     [TestCase(3000, 400)]
+    [TestCase(844, 390)]
+    [TestCase(844, 296)]
     public void TheGroundIsInSightFromSideToSide(int width, int height)
     {
         var field = Field.Fit(width, height);
@@ -114,5 +145,13 @@ public class FieldTests
             field.Place(ahead, 0f, out var x, out var y, out _);
             if (x >= 0f && x <= field.Width) Assert.That(y, Is.InRange(field.Rim - 0.01f, field.Height - 5f), $"at {ahead}");
         }
+    }
+
+    [TestCase(844, 346)]
+    [TestCase(844, 390)]
+    public void HeldSidewaysThePhoneShowsHimAtLeastAsLargeAsItDid(int width, int height)
+    {
+        // The wide field of 540 units used to shrink to the height of the phone.
+        Assert.That(Field.Fit(width, height).Zoom, Is.GreaterThan(height / 540f * 0.98f));
     }
 }
