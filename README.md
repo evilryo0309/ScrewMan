@@ -14,6 +14,8 @@
 
 - 手機：點螢幕左半邊跳，在空中再點一次是二段跳。按住右半邊滑壘。
 - 電腦：空白鍵、↑、W 或滑鼠左鍵跳。按住 ↓、S 或滑鼠右鍵滑壘。M 是靜音。
+- 暫停：按右上角的暫停鈕，鍵盤是 Esc 或 P。可以繼續、重新開始，或回到標題。離開網頁再回來也會停在這裡。
+- 手機直拿、橫拿都能玩，跑到一半轉手機也能接著跑。
 - 蝸牛用跳的。食人花要二段跳。吊著的木板要滑壘，從底下過去。
 - 有三顆心。撞到一次少一顆，用完就結束。
 - 一片葉子 100 分，跑多遠不算分。葉子排的線就是提示：平的照跑，低的拱形要跳，高的拱形要二段跳。
@@ -48,7 +50,7 @@
 
 | 資料夾 | 內容 | 用到 Unity 嗎 |
 | --- | --- | --- |
-| `Assets/Kit/Core` | 可以重用的規則：曲線、流程、分數、圖形、聲音合成 | 沒有 |
+| `Assets/Kit/Core` | 可以重用的規則：曲線、流程、暫停、分數、圖形、聲音合成 | 沒有 |
 | `Assets/Kit/Unity`、`Assets/Kit/Web` | 可以重用的外層：畫圖、觸控、播放、網頁建置 | 有 |
 | `Assets/ScrewMan/Rules` | 這個遊戲的規則：主角、障礙、六段地圖、變速、一場遊戲 | 沒有 |
 | `Assets/ScrewMan/View` | 把規則畫到螢幕上 | 有 |
@@ -76,6 +78,7 @@ node tools/unity-web.mjs build . ../web     # 做出網頁版
 node tools/play.mjs ../web                  # 在 390 px 的手機畫面用觸控跑 100 公尺，再什麼都不做直到結束
 node tools/play.mjs ../web --keys           # 在 1440 px 的畫面換成鍵盤
 node tools/play.mjs ../web --mouse          # 換成滑鼠，順便確認右鍵選單沒有跳出來
+node tools/pause.mjs ../web                 # 暫停、離開網頁、轉手機，每個按鈕都按過
 ```
 
 `../web` 是靜態檔案，放到任何網站的任何子路徑都能玩。網址加 `?lang=en` 會換成英文。
@@ -90,7 +93,7 @@ In 2026 I found an old build of it and remade it as a browser game that follows 
 
 **[Play it in the browser](https://evilryo0309.github.io/demos/screwman/?lang=en)**, on a phone or a computer. The [work page](https://evilryo0309.github.io/work/screwman/) is on my site.
 
-**How to play.** On a phone, tap the left half of the screen to jump, tap again in the air for a double jump, and hold the right half to slide. On a computer, jump with space, the up arrow, W or the left mouse button, and slide by holding the down arrow, S or the right mouse button. M mutes. Jump over a snail, double-jump over a plant, and slide under a plank. There are three hearts, and a hit takes one. A leaf is worth 100 points and nothing else scores. Every 5 to 10 seconds the speed changes between normal and double, with one second of warning before it goes up. Add `?lang=en` to the address to play in English.
+**How to play.** On a phone, tap the left half of the screen to jump, tap again in the air for a double jump, and hold the right half to slide. On a computer, jump with space, the up arrow, W or the left mouse button, and slide by holding the down arrow, S or the right mouse button. M mutes. The button in the corner, Esc or P pauses, and so does leaving the page. A phone works upright or sideways, and you can turn it during a run. Jump over a snail, double-jump over a plant, and slide under a plank. There are three hearts, and a hit takes one. A leaf is worth 100 points and nothing else scores. Every 5 to 10 seconds the speed changes between normal and double, with one second of warning before it goes up. Add `?lang=en` to the address to play in English.
 
 **Why these controls.** The original was played with a mouse: the left button jumped and the right button, held, slid. It also had two touch buttons, one at the bottom left to jump and one at the bottom right to slide. The remake keeps the same sides everywhere. A touch anywhere on the left half jumps and a touch held anywhere on the right half slides. The mouse works as it did, with the browser's menu turned off on the game. Jumping and sliding by keys is new.
 
