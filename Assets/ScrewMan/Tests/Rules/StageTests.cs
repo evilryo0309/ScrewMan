@@ -138,4 +138,51 @@ public class StageTests
 
         Assert.That(stage.Clock - clock, Is.EqualTo(2f * Frame).Within(1e-4f));
     }
+
+    [Test]
+    public void NothingMovesBehindThePauseScreen()
+    {
+        var stage = Start();
+        PlayUntil(stage, What.Hurt);
+        stage.Session.Halt();
+        var before = (stage.Clock, stage.Shake, stage.Effects.Count, stage.Effects[0].Age, stage.Digits.Share);
+
+        Play(stage, 5f, _ => default);
+
+        Assert.That((stage.Clock, stage.Shake, stage.Effects.Count, stage.Effects[0].Age, stage.Digits.Share), Is.EqualTo(before));
+    }
+
+    [TestCase(PauseChoice.StartAgain)]
+    [TestCase(PauseChoice.Title)]
+    public void ANewStartKeepsNothingOfTheOldRunOnTheScreen(PauseChoice choice)
+    {
+        var stage = Start();
+        PlayUntil(stage, What.Hurt);
+        stage.Session.Halt();
+
+        stage.Advance(Frame, default, press: false, choice);
+
+        Assert.That(stage.Effects.Select(e => e.What.What), Has.None.EqualTo(What.Hurt));
+        Assert.That(stage.Shake, Is.EqualTo(0f));
+        Assert.That(stage.Digits.Now, Is.EqualTo(choice == PauseChoice.Title ? Stage.FirstYear : 0));
+    }
+
+    [Test]
+    public void AfterAPauseTheEffectsGoOnWhereTheyWere()
+    {
+        var stage = Start();
+        PlayUntil(stage, What.Hurt);
+        stage.Session.Halt();
+
+        stage.Advance(Frame, default, press: false, PauseChoice.GoOn);
+
+        Assert.That(stage.Effects.Select(e => e.What.What), Does.Contain(What.Hurt));
+    }
+
+    [Test]
+    public void ThePauseScreenSpeaksOfARunAndNotOfALevel()
+    {
+        Assert.That((Words.Zh.Pause.Paused, Words.Zh.Pause.GoOn, Words.Zh.Pause.StartAgain, Words.Zh.Pause.Title), Is.EqualTo(("暫停", "繼續", "重新開始", "回到標題")));
+        Assert.That((Words.En.Pause.Paused, Words.En.Pause.GoOn, Words.En.Pause.StartAgain, Words.En.Pause.Title), Is.EqualTo(("PAUSED", "Go on", "Start again", "Back to title")));
+    }
 }
