@@ -34,6 +34,8 @@ namespace ScrewMan
         /// <summary>The two lines that explain the controls this player has: how to jump, and how to slide.</summary>
         public (string Jump, string Slide) HowTo => Touch ? (Words.JumpByTouch, Words.SlideByTouch) : (Words.JumpByKeys, Words.SlideByKeys);
         public bool Muted { get; set; }
+        /// <summary>The button of the pause screen that a finger is on.</summary>
+        public PauseChoice? PauseDown { get; set; }
 
         public IReadOnlyList<Moment<Happening>> Effects => effects.All;
 
@@ -57,15 +59,29 @@ namespace ScrewMan
             Calm = calm;
         }
 
-        public void Advance(float dt, in Controls controls, bool press)
+        /// <param name="choice">What the player chose on the pause screen in this frame.</param>
+        public void Advance(float dt, in Controls controls, bool press, PauseChoice? choice = null)
         {
+            if (Session.Pause.IsOn)
+            {
+                Session.Advance(dt, controls, press, choice);
+                if (Session.Pause.IsOn || choice == PauseChoice.GoOn) return;
+                effects.Clear();
+                sinceShake = ShakeFor;
+                Answer();
+                return;
+            }
             Clock += dt;
             sinceShake += dt;
             effects.Tick(dt);
             Digits.Tick(dt);
 
             Session.Advance(stop.Pass(dt), controls, press);
+            Answer();
+        }
 
+        private void Answer()
+        {
             foreach (var happening in Session.Happenings)
             {
                 effects.Add(happening);

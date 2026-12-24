@@ -1,3 +1,5 @@
+using Kit;
+
 namespace ScrewMan
 {
     /// <summary>Every text on screen. After a change here, run tools/fonts.py so the fonts hold the new characters.</summary>
@@ -7,6 +9,7 @@ namespace ScrewMan
         public string JumpByTouch, SlideByTouch, JumpByKeys, SlideByKeys;
         public string JumpSide, SlideSide, Faster;
         public string Lost, Score, Best, Record, TryAgain;
+        public PauseWords Pause;
 
         /// <summary>True when the words are Chinese and need the Chinese title font.</summary>
         public bool Chinese;
@@ -31,6 +34,8 @@ namespace ScrewMan
             Best = "最高分",
             Record = "新紀錄",
             TryAgain = "再次挑戰吧",
+            // The words of the kit speak of a level, and this game has one endless run.
+            Pause = new PauseWords { Chinese = true, Paused = "暫停", GoOn = "繼續", StartAgain = "重新開始", Title = "回到標題" },
         };
 
         public static readonly Words En = new Words
@@ -50,6 +55,7 @@ namespace ScrewMan
             Best = "Highest score",
             Record = "New highest score",
             TryAgain = "Play again",
+            Pause = PauseWords.En,
         };
     }
 }
