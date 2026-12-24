@@ -103,3 +103,4 @@ The rules live in assemblies that cannot reference Unity, and the look is one as
 ## 素材 Assets
 
 每個素材的來源和授權，還有 Unity 放進網頁版的東西，都在 [ASSETS.md](ASSETS.md)。The source and licence of every asset is in [ASSETS.md](ASSETS.md), with the parts Unity adds to the web build.
+程式和自製素材用 [MIT 授權](LICENSE)。`Assets/ScrewMan/Fonts` 裡的字型不是我的，用 OFL 1.1，Unity 放進網頁版的東西照 Unity 的條款。The code and my own assets are under the [MIT licence](LICENSE). The fonts in `Assets/ScrewMan/Fonts` are not mine and stay under OFL 1.1, and the parts Unity adds to the web build stay under their own terms.
